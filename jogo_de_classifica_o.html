@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Mario Gramatical - Desafio Retrô</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        .font-retro {
+            font-family: 'Press Start 2P', monospace;
+        }
+        .font-sans-clean {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Efeito de tijolo retrô de fundo */
+        .brick-pattern {
+            background-color: #e36010;
+            background-image: 
+                linear-gradient(90deg, #000 4px, transparent 4px),
+                linear-gradient(0deg, #000 4px, transparent 4px);
+            background-size: 40px 20px;
+            border-top: 6px solid #fca044;
+            border-left: 6px solid #fca044;
+            border-right: 6px solid #802000;
+            border-bottom: 6px solid #802000;
+        }
+
+        /* Botão retrô 3D */
+        .mario-btn {
+            image-rendering: pixelated;
+            border: 4px solid #000;
+            box-shadow: inset -4px -4px 0px 0px #805000, inset 4px 4px 0px 0px #fff;
+        }
+        .mario-btn:active {
+            box-shadow: inset 4px 4px 0px 0px #805000;
+            transform: translateY(2px);
+        }
+
+        /* Cano Verde do Mario */
+        .pipe-btn {
+            background: linear-gradient(90deg, #00a800 0%, #00f800 30%, #00a800 70%, #005800 100%);
+            border: 4px solid #000;
+            box-shadow: inset -4px 0px 8px rgba(0,0,0,0.5), 0 4px 0 #000;
+            transition: all 0.1s ease;
+        }
+        .pipe-btn:hover {
+            filter: brightness(1.1);
+        }
+        .pipe-btn:active {
+            transform: translateY(2px);
+            box-shadow: inset -4px 0px 8px rgba(0,0,0,0.5), 0 1px 0 #000;
+        }
+
+        /* Bloco de Interrogação Amarelo */
+        .question-block {
+            background-color: #fc9c24;
+            border: 4px solid #000;
+            box-shadow: inset -4px -4px 0 #944000, inset 4px 4px 0 #fff;
+        }
+
+        /* Animação de flutuar */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-animation {
+            animation: float 2.5s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-animation {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#5c94fc] text-slate-900 min-h-full flex flex-col justify-between selection:bg-yellow-400 selection:text-black font-sans-clean overflow-x-hidden">
+
+    <header class="bg-[#000000] border-b-8 border-yellow-400 py-4 px-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="text-3xl float-animation">🍄</div>
+                <div>
+                    <h1 class="text-yellow-400 font-retro text-sm sm:text-base tracking-wider">MARIO GRAMATICAL</h1>
+                    <p class="text-white text-[9px] font-retro mt-1">9º ANO EF & 1º ANO EM</p>
+                </div>
+            </div>
+            
+            <nav class="flex gap-2">
+                <button id="tab-game" onclick="switchTab('game')" class="px-4 py-2 text-[10px] font-retro rounded border-2 border-white bg-red-600 text-white hover:bg-red-500 transition-all">
+                    JOGAR
+                </button>
+                <button id="tab-prompt" onclick="switchTab('prompt')" class="px-4 py-2 text-[10px] font-retro rounded border-2 border-black bg-yellow-500 text-black hover:bg-yellow-400 transition-all">
+                    PROMPT IA
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div id="toast-container" class="fixed top-24 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow flex items-center justify-center">
+        <section id="section-game" class="w-full">
+            
+            <!-- TELA DE BOAS-VINDAS / START GAME -->
+            <div id="game-start-screen" class="bg-[#fcf8f8] border-8 border-black rounded-xl p-6 sm:p-10 shadow-2xl text-center max-w-xl mx-auto">
+                <div class="flex justify-center gap-4 mb-4 text-4xl float-animation">
+                    <span>🌟</span><span>🍄</span><span>⭐</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-retro text-red-600 mb-4 leading-relaxed">SUPER DESAFIO GRAMATICAL!</h2>
+                <p class="text-sm text-slate-700 mb-8 font-semibold leading-relaxed">
+                    Ajude o Mario a passar de fase separando corretamente as palavras-chave em <span class="text-blue-600 font-extrabold underline">Artigos</span>, <span class="text-emerald-600 font-extrabold underline">Adjetivos</span> e <span class="text-yellow-600 font-extrabold underline">Numerais</span>!
+                </p>
+
+                <!-- Classes explicadas em formato de blocos de itens -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left mb-8">
+                    <div class="question-block p-4 rounded text-black flex flex-col justify-between">
+                        <span class="font-retro text-[9px] text-red-700 block mb-2">⭐ ARTIGOS</span>
+                        <p class="text-xs font-semibold leading-tight text-slate-900">Definem ou indeterminam os nomes (o, a, um, as...).</p>
+                    </div>
+                    <div class="question-block p-4 rounded text-black flex flex-col justify-between">
+                        <span class="font-retro text-[9px] text-emerald-800 block mb-2">🍄 ADJETIVOS</span>
+                        <p class="text-xs font-semibold leading-tight text-slate-900">Caracterizam ou trazem qualidades (daora, longo, difícil...).</p>
+                    </div>
+                    <div class="question-block p-4 rounded text-black flex flex-col justify-between">
+                        <span class="font-retro text-[9px] text-blue-800 block mb-2">🪙 NUMERAIS</span>
+                        <p class="text-xs font-semibold leading-tight text-slate-900">Quantidades exatas, ordem ou fatias (três, dobro, meio...).</p>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="mario-btn bg-[#fc9c24] text-black hover:bg-yellow-400 px-8 py-4 text-xs sm:text-sm font-retro rounded-lg transition-all w-full sm:w-auto">
+                    START GAME
+                </button>
+            </div>
+
+            <!-- TELA PRINCIPAL DE JOGO -->
+            <div id="game-play-screen" class="hidden bg-[#fcf8f8] border-8 border-black rounded-xl p-4 sm:p-8 shadow-2xl relative overflow-hidden">
+                
+                <!-- Status Bar do Mario -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 pb-4 border-b-4 border-dashed border-slate-300">
+                    <div class="flex items-center gap-4">
+                        <span class="font-retro text-[10px] text-red-600">FASE:</span>
+                        <span id="current-question-indicator" class="font-retro text-[10px] text-slate-800">01 / 30</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-6">
+                        <!-- Vidas (Cogumelos de Vida) -->
+                        <div class="flex items-center gap-2">
+                            <span class="font-retro text-[10px] text-slate-600">VIDAS:</span>
+                            <div id="lives-container" class="flex gap-1 text-lg">
+                                <!-- Gerado dinamicamente -->
+                            </div>
+                        </div>
+                        
+                        <!-- Moedas / Pontuação -->
+                        <div class="flex items-center gap-2">
+                            <span class="font-retro text-[10px] text-yellow-600">🪙 x</span>
+                            <span id="score-indicator" class="font-retro text-[10px] text-slate-800">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de progresso visual de fases -->
+                <div class="w-full bg-slate-300 border-4 border-black rounded h-6 mb-6 overflow-hidden relative">
+                    <div id="progress-bar" class="bg-red-500 h-full border-r-4 border-black transition-all duration-300" style="width: 3.3%"></div>
+                    <!-- Ícone do Mario correndo por cima da barra -->
+                    <span id="mario-runner" class="absolute top-[-2px] transition-all duration-300 text-base" style="left: calc(3.3% - 12px)">🏃‍♂️</span>
+                </div>
+
+                <!-- Card de Pergunta (Bloco de Interrogação Misterioso) -->
+                <div id="question-card" class="bg-yellow-100 border-4 border-black rounded-xl p-5 sm:p-8 mb-6 text-center relative shadow-inner">
+                    <span class="absolute top-2 left-3 font-retro text-[8px] text-slate-500 uppercase">Analise a palavra destacada:</span>
+                    <p id="sentence-text" class="text-base sm:text-lg font-bold leading-relaxed text-slate-800 mt-4 px-2">
+                        <!-- Frase dinâmica injetada aqui -->
+                    </p>
+                </div>
+
+                <!-- Botões de Opção em Formato de Canos (Pipes) do Mario -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <button onclick="submitAnswer('Artigo')" class="pipe-btn text-white py-4 px-2 rounded-xl text-center flex flex-col items-center justify-center gap-1 transition-transform">
+                        <span class="text-xl">🪠</span>
+                        <span class="font-retro text-[11px] uppercase tracking-wider text-white shadow-sm">Artigo</span>
+                        <span class="text-[8px] font-retro text-yellow-300">Determina nomes</span>
+                    </button>
+                    <button onclick="submitAnswer('Adjetivo')" class="pipe-btn text-white py-4 px-2 rounded-xl text-center flex flex-col items-center justify-center gap-1 transition-transform">
+                        <span class="text-xl">🍄</span>
+                        <span class="font-retro text-[11px] uppercase tracking-wider text-white shadow-sm">Adjetivo</span>
+                        <span class="text-[8px] font-retro text-yellow-300">Dá característica</span>
+                    </button>
+                    <button onclick="submitAnswer('Numeral')" class="pipe-btn text-white py-4 px-2 rounded-xl text-center flex flex-col items-center justify-center gap-1 transition-transform">
+                        <span class="text-xl">🪙</span>
+                        <span class="font-retro text-[11px] uppercase tracking-wider text-white shadow-sm">Numeral</span>
+                        <span class="text-[8px] font-retro text-yellow-300">Indica quantidade</span>
+                    </button>
+                </div>
+
+                <!-- Painel de Feedback e Explicação -->
+                <div id="feedback-panel" class="hidden border-4 border-black rounded-xl p-5 mb-2 transition-all duration-300">
+                    <div class="flex items-start gap-4">
+                        <div id="feedback-icon" class="text-3xl p-1 bg-white border-2 border-black rounded"></div>
+                        <div class="flex-grow">
+                            <h4 id="feedback-title" class="font-retro text-[9px] mb-2 leading-tight"></h4>
+                            <p id="feedback-desc" class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextQuestion()" class="mario-btn bg-[#00a800] text-white hover:bg-green-500 font-retro text-[9px] px-4 py-2 rounded">
+                            PRÓXIMA FASE →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA DE FIM DE JOGO (GAMEOVER / VITÓRIA) -->
+            <div id="game-over-screen" class="hidden bg-[#fcf8f8] border-8 border-black rounded-xl p-8 shadow-2xl text-center max-w-lg mx-auto">
+                <span id="result-emoji" class="text-6xl inline-block mb-4 float-animation">🏆</span>
+                <h2 id="result-title" class="text-base sm:text-lg font-retro text-red-600 mb-4">MUNDO CONCLUÍDO!</h2>
+                <p id="result-message" class="text-sm font-semibold text-slate-700 mb-8 max-w-sm mx-auto leading-relaxed"></p>
+
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
+                    <div class="p-4 bg-yellow-100 border-4 border-black rounded-lg">
+                        <div class="text-xl font-retro text-yellow-600" id="final-score">0</div>
+                        <div class="text-[8px] font-retro text-slate-500 mt-2">MOEDAS COLETADAS</div>
+                    </div>
+                    <div class="p-4 bg-yellow-100 border-4 border-black rounded-lg">
+                        <div class="text-xl font-retro text-red-500" id="final-accuracy">0%</div>
+                        <div class="text-[8px] font-retro text-slate-500 mt-2">PRECISÃO</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="restartGame()" class="mario-btn bg-[#fc9c24] text-black font-retro text-[10px] px-6 py-3 rounded-lg hover:bg-yellow-400">
+                        JOGAR DE NOVO
+                    </button>
+                    <button onclick="switchTab('prompt')" class="mario-btn bg-slate-200 border-4 border-black text-black font-retro text-[10px] px-6 py-3 rounded-lg hover:bg-slate-300">
+                        VER PROMPT IA
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO DO GERADOR DE PROMPT -->
+        <section id="section-prompt" class="w-full hidden">
+            <div class="bg-[#fcf8f8] border-8 border-black rounded-xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b-4 border-dashed border-slate-300">
+                    <div>
+                        <h2 class="text-base font-retro text-red-600">GERADOR DE FASES DA IA</h2>
+                        <p class="text-xs font-semibold text-slate-500 mt-1">Crie infinitos desafios personalizados com esta estrutura.</p>
+                    </div>
+                    <button onclick="copyPromptText()" class="mario-btn bg-[#fc9c24] text-black hover:bg-yellow-400 font-retro text-[9px] px-4 py-3 rounded-lg flex items-center gap-2 transition-transform active:scale-95">
+                        📋 COPIAR PROMPT
+                    </button>
+                </div>
+
+                <!-- Customização do Prompt -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-[9px] font-retro text-slate-600 mb-2">ESTILO DE TEMA ADOLESCENTE</label>
+                        <select id="prompt-scenario" onchange="updatePromptPreview()" class="w-full bg-white border-4 border-black rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-red-500">
+                            <option value="Histórias cotidianas de redes sociais, vlogs, memes e conversas de bate-papo">📱 Redes Sociais, Memes e Conversas</option>
+                            <option value="Situações escolares cotidianas, como entrega de trabalhos, esportes no pátio e amizades">🎒 Rotina Escolar e Amizades</option>
+                            <option value="Universo gamer, campeonatos de eSports e análise de consoles">🎮 Universo Gamer e Streamers</option>
+                            <option value="Séries famosas, canções pop e filmes de heróis e aventura">🍿 Séries, Filmes e Música Pop</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-retro text-slate-600 mb-2">SÉRIE / ANO ESCOLAR</label>
+                        <select id="prompt-questions" onchange="updatePromptPreview()" class="w-full bg-white border-4 border-black rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-red-500">
+                            <option value="9º ano do Ensino Fundamental II" selected>9º Ano do Ensino Fundamental II</option>
+                            <option value="1º ano do Ensino Médio">1º Ano do Ensino Médio</option>
+                            <option value="Revisão geral (Ensino Fundamental II para o Ensino Médio)">Revisão de Transição (EF para EM)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Caixa de Visualização do Prompt -->
+                <div class="relative bg-black border-4 border-yellow-400 rounded-xl p-5 overflow-hidden">
+                    <span class="absolute top-2 right-3 text-[8px] font-retro text-yellow-400">PROMPT DE COPILAÇÃO</span>
+                    <pre class="overflow-x-auto text-xs font-mono text-slate-300 leading-relaxed max-h-64 whitespace-pre-wrap select-all font-sans-clean" id="prompt-code-block"></pre>
+                </div>
+
+                <div class="mt-6 flex gap-3 items-center p-4 bg-yellow-100 border-4 border-black rounded-xl">
+                    <span class="text-2xl">💡</span>
+                    <p class="text-xs font-semibold text-slate-700 leading-relaxed">
+                        <strong>Super Dica:</strong> Copie este prompt gerado e cole no chat do Gemini ou do ChatGPT para gerar imediatamente listas de exercícios complementares ajustados ao mesmo estilo de aula!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé clássico de Ground / Grama do Mario -->
+    <footer class="bg-black border-t-8 border-red-500 py-6 text-center">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p class="text-white text-[8px] font-retro">© 2026 REINO DOS COGUMELOS GRAMATICAIS</p>
+            <div class="flex gap-4">
+                <span class="text-yellow-400 text-[8px] font-retro">MARIO BROS STYLE GAME</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSynthSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                // SOM DE MOEDA DO MARIO (Muito nostálgico!)
+                const now = audioCtx.currentTime;
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(987.77, now); // Nota Si5
+                osc.frequency.setValueAtTime(1318.51, now + 0.08); // Nota Mi6
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'wrong') {
+                // SOM DE DANO / PIPE RETRÔ (Queda de tom rápida)
+                const now = audioCtx.currentTime;
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.25);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'click') {
+                // Clique simples retrô
+                const now = audioCtx.currentTime;
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, now);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            } else if (type === 'victory') {
+                // ARPEJO DE VITÓRIA CLÁSSICO DE FINAL DE FASE
+                const now = audioCtx.currentTime;
+                osc.type = 'triangle';
+                
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]; // Dó, Mi, Sol, Dó, Mi, Sol
+                const dur = 0.08;
+                
+                notes.forEach((freq, idx) => {
+                    osc.frequency.setValueAtTime(freq, now + idx * dur);
+                });
+                
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + notes.length * dur + 0.1);
+                osc.start(now);
+                osc.stop(now + notes.length * dur + 0.1);
+            }
+        }
+
+        const questionsDatabase = [
+            {
+                sentence: "O garoto passou <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>duas</span> horas jogando com os amigos ontem à noite.",
+                target: "duas",
+                category: "Numeral",
+                explanation: "'Duas' é um numeral cardinal. Ele indica a quantidade exata de horas em que a ação de jogar ocorreu."
+            },
+            {
+                sentence: "Eles postaram <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>um</span> vídeo muito engraçado no aplicativo e viralizaram.",
+                target: "um",
+                category: "Artigo",
+                explanation: "'Um' é um artigo indefinido. Refere-se a um vídeo de forma genérica, sem especificar qual vídeo de todos da rede."
+            },
+            {
+                sentence: "A garota enviou uma mensagem super <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>criativa</span> para convidar a turma.",
+                target: "criativa",
+                category: "Adjetivo",
+                explanation: "'Criativa' é um adjetivo pois dá uma qualidade direta e expressiva para o substantivo 'mensagem'."
+            },
+            {
+                sentence: "Esta já é a <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>segunda</span> vez que ele esquece o fone de ouvido em casa.",
+                target: "segunda",
+                category: "Numeral",
+                explanation: "'Segunda' é um numeral ordinal que indica a exata posição ou ordem do ocorrido na sequência de esquecimentos."
+            },
+            {
+                sentence: "O grupo de amigos combinou de comer <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>as</span> fatias de pizza após o campeonato escolar.",
+                target: "as",
+                category: "Artigo",
+                explanation: "'As' é um artigo definido plural feminino, determinando e particularizando quais fatias de pizza serão comidas."
+            },
+            {
+                sentence: "Aquela série nova de mistério tem um final completamente <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>inesperado</span>.",
+                target: "inesperado",
+                category: "Adjetivo",
+                explanation: "'Inesperado' é o adjetivo que caracteriza o substantivo masculino 'final', atribuindo-lhe um estado surpreendente."
+            },
+            {
+                sentence: "Ela tirou nota máxima na prova estudando apenas o <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>dobro</span> do tempo usual.",
+                target: "dobro",
+                category: "Numeral",
+                explanation: "'Dobro' é um numeral multiplicativo que determina a ampliação da medida de tempo dedicada aos estudos."
+            },
+            {
+                sentence: "Encontramos <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>uns</span> chaveiros bem maneiros na feira do bairro.",
+                target: "uns",
+                category: "Artigo",
+                explanation: "'Uns' atua como artigo indefinido plural, apontando para os chaveiros sem especificá-los rigidamente."
+            },
+            {
+                sentence: "Os alunos criaram um cartaz muito <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>estiloso</span> para divulgar o festival escolar.",
+                target: "estiloso",
+                category: "Adjetivo",
+                explanation: "'Estiloso' é um adjetivo qualificativo que dá o aspecto de visual moderno e atraente ao substantivo 'cartaz'."
+            },
+            {
+                sentence: "Apenas <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>um</span> terço da sala se voluntariou para a primeira liderança.",
+                target: "um",
+                category: "Numeral",
+                explanation: "Aqui, 'um' faz parte da expressão fracionária 'um terço', correspondendo ao numeral fracionário de partição."
+            },
+            {
+                sentence: "Eles escolheram <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>o</span> melhor jogador de basquete do torneio de interclasses.",
+                target: "o",
+                category: "Artigo",
+                explanation: "'O' é o artigo definido singular que especifica e coloca em destaque o jogador que foi eleito como melhor."
+            },
+            {
+                sentence: "Os treinos de vôlei do colégio costumam ser muito <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>cansativos</span>, mas divertidos.",
+                target: "cansativos",
+                category: "Adjetivo",
+                explanation: "'Cansativos' é um adjetivo plural que atribui um estado de esforço físico ao substantivo masculino plural 'treinos'."
+            },
+            {
+                sentence: "O time de atletismo conquistou a <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>terceira</span> medalha consecutiva da temporada.",
+                target: "terceira",
+                category: "Numeral",
+                explanation: "'Terceira' indica de modo sequencial a posição da conquista, sendo classificado como numeral ordinal."
+            },
+            {
+                sentence: "Tiramos <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>uma</span> foto engraçada imitando a pose dos professores de história.",
+                target: "uma",
+                category: "Artigo",
+                explanation: "'Uma' é artigo indefinido que se refere de maneira vaga a qualquer foto cômica tirada naquele instante."
+            },
+            {
+                sentence: "Aquele casaco <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>quentinho</span> ajudou a suportar o frio durante o passeio escolar.",
+                target: "quentinho",
+                category: "Adjetivo",
+                explanation: "'Quentinho' é um adjetivo no diminutivo afetivo, indicando a característica térmica acolhedora do casaco."
+            },
+            {
+                sentence: "O grupo comprou <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>três</span> pacotes de doces para dividir no intervalo.",
+                target: "três",
+                category: "Numeral",
+                explanation: "'Três' determina e expressa com precisão a quantidade exata de pacotes de doces adquiridos."
+            },
+            {
+                sentence: "Guardamos <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>as</span> raquetes de tênis de mesa na caixa de materiais.",
+                target: "as",
+                category: "Artigo",
+                explanation: "'As' é artigo definido feminino plural que especifica exatamente as raquetes que pertencem à escola."
+            },
+            {
+                sentence: "O lanche especial de sexta-feira na cantina estava incrivelmente <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>saboroso</span>.",
+                target: "saboroso",
+                category: "Adjetivo",
+                explanation: "'Saboroso' é o adjetivo responsável por caracterizar e expressar a excelente qualidade do substantivo 'lanche'."
+            },
+            {
+                sentence: "A equipe de design finalizou o projeto em <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>quatro</span> dias de intenso trabalho em grupo.",
+                target: "quatro",
+                category: "Numeral",
+                explanation: "'Quatro' indica a quantidade de dias usada pelo grupo de estudos, sendo um numeral cardinal."
+            },
+            {
+                sentence: "Recebi <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>as</span> dicas corretas para formatar os slides da apresentação.",
+                target: "as",
+                category: "Artigo",
+                explanation: "'As' delimita e define que foram aquelas dicas específicas passadas pelo professor para a atividade."
+            },
+            {
+                sentence: "O debate promovido pela sala foi bastante <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>produtivo</span> para definir o passeio.",
+                target: "produtivo",
+                category: "Adjetivo",
+                explanation: "'Produtivo' atua como adjetivo qualificativo trazendo o caráter enriquecedor gerado pela realização do 'debate'."
+            },
+            {
+                sentence: "Para o trabalho de artes, usamos <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>meia</span> folha de cartolina colorida.",
+                target: "meia",
+                category: "Numeral",
+                explanation: "'Meia' é um numeral fracionário, pois expressa a divisão ou fração correspondente à metade do material escolar."
+            },
+            {
+                sentence: "Os estudantes criaram <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>um</span> jogo incrível para apresentar no estande.",
+                target: "um",
+                category: "Artigo",
+                explanation: "'Um' é um artigo indefinido que apenas introduz e indetermina de forma aberta a novidade do jogo criado."
+            },
+            {
+                sentence: "Ela sempre utiliza fones de ouvido <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>grandes</span> para se concentrar estudando.",
+                target: "grandes",
+                category: "Adjetivo",
+                explanation: "'Grandes' qualifica e descreve o formato físico dos fones de ouvido usados pelo sujeito da frase."
+            },
+            {
+                sentence: "O atleta conquistou o <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>primeiro</span> lugar no campeonato regional juvenil.",
+                target: "primeiro",
+                category: "Numeral",
+                explanation: "'Primeiro' indica a posição hierárquica ou sequencial de sucesso, sendo um clássico numeral ordinal."
+            },
+            {
+                sentence: "A professora devolveu <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>as</span> redações corrigidas sobre tecnologia e comportamento.",
+                target: "as",
+                category: "Artigo",
+                explanation: "'As' define exatamente as redações escritas anteriormente pelos alunos daquela respectiva classe."
+            },
+            {
+                sentence: "O grupo apresentou uma alternativa de solução bastante <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>simples</span>.",
+                target: "simples",
+                category: "Adjetivo",
+                explanation: "'Simples' qualifica o substantivo feminino 'alternativa', caracterizando-a como acessível e sem complicações."
+            },
+            {
+                sentence: "Ele conseguiu o <span class='text-blue-600 font-extrabold underline decoration-2 bg-blue-100 px-1 rounded'>triplo</span> de acessos no blog de contos que publicou ontem.",
+                target: "triplo",
+                category: "Numeral",
+                explanation: "'Triplo' é um numeral multiplicativo indicando o aumento exponencial da audiência obtida pelo garoto."
+            },
+            {
+                sentence: "Compramos <span class='text-red-600 font-extrabold underline decoration-2 bg-red-100 px-1 rounded'>umas</span> canetinhas coloridas para destacar os tópicos do caderno.",
+                target: "umas",
+                category: "Artigo",
+                explanation: "'Umas' é um artigo indefinido plural que designa um conjunto qualquer de canetinhas sem maior especificação."
+            },
+            {
+                sentence: "A biblioteca da escola possui livros muito <span class='text-emerald-600 font-extrabold underline decoration-2 bg-emerald-100 px-1 rounded'>antigos</span> sobre a história local.",
+                target: "antigos",
+                category: "Adjetivo",
+                explanation: "'Antigos' é o adjetivo que fornece a temporalidade histórica característica dos livros mencionados no acervo."
+            }
+        ];
+
+        let shuffledQuestions = [];
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let lives = 3;
+        let selectedTab = 'game';
+        let isAnsweringBlocked = false;
+
+        function switchTab(tab) {
+            playSynthSound('click');
+            selectedTab = tab;
+            
+            const btnGame = document.getElementById('tab-game');
+            const btnPrompt = document.getElementById('tab-prompt');
+            const secGame = document.getElementById('section-game');
+            const secPrompt = document.getElementById('section-prompt');
+
+            if (tab === 'game') {
+                btnGame.className = "px-4 py-2 text-[10px] font-retro rounded border-2 border-white bg-red-600 text-white shadow-md";
+                btnPrompt.className = "px-4 py-2 text-[10px] font-retro rounded border-2 border-black bg-yellow-500 text-black";
+                secGame.classList.remove('hidden');
+                secPrompt.classList.add('hidden');
+            } else {
+                btnPrompt.className = "px-4 py-2 text-[10px] font-retro rounded border-2 border-white bg-red-600 text-white shadow-md";
+                btnGame.className = "px-4 py-2 text-[10px] font-retro rounded border-2 border-black bg-yellow-500 text-black";
+                secPrompt.classList.remove('hidden');
+                secGame.classList.add('hidden');
+                updatePromptPreview();
+            }
+        }
+
+        function createToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgClass = type === 'success' ? 'bg-emerald-500 border-2 border-black text-white' : 'bg-yellow-400 border-2 border-black text-black';
+            
+            toast.className = `px-4 py-3 rounded-xl ${bgClass} text-xs font-semibold shadow-lg flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto font-retro text-[9px]`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '🍄' : '🌟'}</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function startGame() {
+            playSynthSound('click');
+            shuffledQuestions = [...questionsDatabase].sort(() => Math.random() - 0.5);
+            currentQuestionIdx = 0;
+            score = 0;
+            lives = 3;
+            isAnsweringBlocked = false;
+
+            document.getElementById('game-start-screen').classList.add('hidden');
+            document.getElementById('game-over-screen').classList.add('hidden');
+            document.getElementById('game-play-screen').classList.remove('hidden');
+
+            updateStatsUI();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const question = shuffledQuestions[currentQuestionIdx];
+            document.getElementById('sentence-text').innerHTML = question.sentence;
+            
+            const feedbackPanel = document.getElementById('feedback-panel');
+            feedbackPanel.classList.add('hidden');
+            feedbackPanel.className = "hidden border-4 border-black rounded-xl p-5 mb-2 transition-all duration-300";
+
+            isAnsweringBlocked = false;
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            document.getElementById('current-question-indicator').innerText = `${String(currentQuestionIdx + 1).padStart(2, '0')} / ${questionsDatabase.length}`;
+            document.getElementById('score-indicator').innerText = score;
+
+            const progressPct = ((currentQuestionIdx + 1) / shuffledQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+            
+            // Reposiciona o Mario correndo em cima da barra de progresso
+            document.getElementById('mario-runner').style.left = `calc(${progressPct}% - 12px)`;
+
+            // Atualiza cogumelos de vida do Mario
+            const livesContainer = document.getElementById('lives-container');
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const mushroom = document.createElement('span');
+                mushroom.className = `transition-all duration-300 ${i < lives ? 'scale-100 opacity-100' : 'scale-75 opacity-20'}`;
+                mushroom.innerText = '🍄';
+                livesContainer.appendChild(mushroom);
+            }
+        }
+
+        function submitAnswer(chosenCategory) {
+            if (isAnsweringBlocked) return;
+            isAnsweringBlocked = true;
+
+            const question = shuffledQuestions[currentQuestionIdx];
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const feedbackIcon = document.getElementById('feedback-icon');
+
+            feedbackPanel.classList.remove('hidden');
+
+            if (chosenCategory === question.category) {
+                // ACERTOU! (Toca o som de moeda e ganha moedas)
+                playSynthSound('correct');
+                score += 100;
+                
+                feedbackPanel.classList.add('border-emerald-500', 'bg-emerald-100');
+                feedbackTitle.className = "font-retro text-[9px] text-green-700 mb-2 leading-tight";
+                feedbackTitle.innerText = "COLETOU MOEDA! EXCELENTE!";
+                feedbackIcon.innerText = "🪙";
+            } else {
+                // ERROU! (Toca som de dano, treme a tela e perde um cogumelo de vida)
+                playSynthSound('wrong');
+                lives--;
+                
+                const qCard = document.getElementById('question-card');
+                qCard.classList.add('shake-animation');
+                setTimeout(() => qCard.classList.remove('shake-animation'), 500);
+
+                feedbackPanel.classList.add('border-red-500', 'bg-red-100');
+                feedbackTitle.className = "font-retro text-[9px] text-red-700 mb-2 leading-tight";
+                feedbackTitle.innerText = `OPS! VOCÊ CAIU NO OBSTÁCULO. RESPOSTA: ${question.category.toUpperCase()}`;
+                feedbackIcon.innerText = "👾";
+            }
+
+            feedbackDesc.innerText = question.explanation;
+            updateStatsUI();
+
+            if (lives <= 0) {
+                const nextBtn = feedbackPanel.querySelector('button');
+                nextBtn.innerText = "VER RESULTADOS FINAIS";
+            }
+        }
+
+        function nextQuestion() {
+            playSynthSound('click');
+            if (lives <= 0) {
+                endGame(false);
+                return;
+            }
+
+            currentQuestionIdx++;
+            if (currentQuestionIdx >= shuffledQuestions.length) {
+                endGame(true);
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function endGame(completed) {
+            document.getElementById('game-play-screen').classList.add('hidden');
+            const overScreen = document.getElementById('game-over-screen');
+            overScreen.classList.remove('hidden');
+
+            const emoji = document.getElementById('result-emoji');
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-message');
+            const accuracy = Math.round((score / (shuffledQuestions.length * 100)) * 100);
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-accuracy').innerText = `${accuracy}%`;
+
+            if (lives <= 0) {
+                emoji.innerText = "👾";
+                title.innerText = "GAME OVER!";
+                msg.innerText = "Você perdeu todos os seus cogumelos de vida. Que tal tentar novamente para quebrar seu próprio recorde?";
+                playSynthSound('wrong');
+            } else if (accuracy >= 80) {
+                emoji.innerText = "👑";
+                title.innerText = "SENSACIONAL! VOCÊ SALVOU O REINO!";
+                msg.innerText = "Excelente! Seu domínio das classes gramaticais de adjetivos, numerais e artigos superou todas as barreiras!";
+                playSynthSound('victory');
+            } else {
+                emoji.innerText = "🌟";
+                title.innerText = "FASE CONCLUÍDA!";
+                msg.innerText = "Você alcançou a bandeira de chegada com sucesso! Continue praticando para obter todas as moedas na próxima.";
+                playSynthSound('victory');
+            }
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // Template do Prompt estruturado para a Inteligência Artificial
+        const basePromptTemplate = `Atue como um Professor de Língua Portuguesa especialista em gamificação e elaboração de exercícios dinâmicos de Português para adolescentes.
+
+Gere um roteiro estruturado com novos desafios focados na classificação das seguintes classes morfológicas: [Artigo, Adjetivo, Numeral].
+
+Siga as diretrizes rígidas de formatação a seguir:
+1. PÚBLICO-ALVO: Estudantes de {SÉRIE}, com idade entre 14 e 16 anos.
+2. LINGUAGEM E TEMA: Use uma linguagem moderna, conectada à faixa etária, abordando temáticas do tipo: "{TEMÁTICA}". Evite linguagem infantil ou jargões corporativos excessivamente maduros.
+3. ESTRUTURA DOS EXEMPLOS: Escreva orações contextualizadas, ricas e coerentes, destacando claramente um termo-alvo.
+4. FORMATO DE SAÍDA: Entregue as questões em formato de lista estruturada JSON como no molde abaixo:
+[
+  {
+    "sentenca_analise": "A frase com o termo em destaque usando <span class='...'>termo</span>.",
+    "palavra_alvo": "Termo destacado",
+    "categoria_correta": "Selecione apenas entre 'Artigo', 'Adjetivo' ou 'Numeral'",
+    "explicacao_gramatical": "Explicação didática, objetiva e simplificada focada na regra gramatical."
+  }
+]`;
+
+        function updatePromptPreview() {
+            const scenario = document.getElementById('prompt-scenario').value;
+            const qty = document.getElementById('prompt-questions').value;
+
+            let finalPrompt = basePromptTemplate
+                .replace('{TEMÁTICA}', scenario)
+                .replace('{SÉRIE}', qty);
+
+            document.getElementById('prompt-code-block').innerText = finalPrompt;
+        }
+
+        function copyPromptText() {
+            const codeBlock = document.getElementById('prompt-code-block');
+            
+            const range = document.createRange();
+            range.selectNode(codeBlock);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    createToast("Prompt copiado com sucesso! Prontinho para colar.", "success");
+                    playSynthSound('correct');
+                } else {
+                    createToast("Erro ao copiar automaticamente o texto.", "info");
+                }
+            } catch (err) {
+                createToast("Dispositivo sem suporte para cópia direta.", "info");
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        window.onload = function() {
+            updatePromptPreview();
+        };
+    </script>
+</body>
+</html>
